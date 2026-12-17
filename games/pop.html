@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pop Party</title>
+<meta name="claude:search" content="A gentle balloon-popping learning game for young or special-needs children. Big balloons float up the screen and a spoken prompt asks the child to pop a colour, count balloons, or find a shape; right taps pop with a cheer and wrong taps just wiggle, so there is no way to fail. Three modes: Colours, Numbers and Shapes, with confetti at the end.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1c3a8a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body{font-family:Fredoka,system-ui,sans-serif;background:linear-gradient(#8fd3ff,#d6f0ff 60%,#fff6d6);color:var(--ink)}
+button{cursor:pointer;font-family:inherit;touch-action:none}
+button:focus-visible,a:focus-visible{outline:4px solid #ffd43b;outline-offset:3px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:20px;text-align:center}
+h1,h2{margin:0;color:#fff;font-weight:700;line-height:1.05;font-size:clamp(46px,12vh,100px);text-shadow:0 6px 0 #e64980,0 12px 26px rgba(0,0,0,.2)}
+h2{animation:boing .7s}@keyframes boing{0%{transform:scale(.3)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.back{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;height:60px;padding:0 20px 0 14px;border-radius:18px;background:#fff;color:var(--ink);font:700 24px/1 Fredoka,sans-serif;text-decoration:none;box-shadow:0 5px 0 rgba(0,0,0,.2);border:0}
+.back svg{width:28px;height:28px}
+.vbtn{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;align-items:center;gap:8px;height:60px;padding:0 18px 0 14px;border-radius:18px;background:#fff;color:var(--ink);font:700 22px/1 Fredoka,sans-serif;border:0;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.vbtn svg{width:28px;height:28px}
+#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,3vw,30px);width:min(100%,960px)}
+@media (max-aspect-ratio:1/1){#modes{grid-template-columns:minmax(0,1fr);width:min(100%,420px)}}
+.mode{border:7px solid #fff;border-radius:30px;padding:clamp(14px,3vh,28px) 10px;display:flex;flex-direction:column;align-items:center;gap:1.6vh;color:#fff;font-size:clamp(26px,5.5vh,44px);font-weight:700;box-shadow:0 9px 0 rgba(0,0,0,.18);text-shadow:0 3px 0 rgba(0,0,0,.2);transition:transform .1s}
+.mode:active{transform:scale(.94)}
+.mode svg{width:min(100%,200px);height:auto}
+#mc{background:#f76707}#mn{background:#1c7ed6}#ms{background:#37b24d}
+</style>
+<div id="start" class="screen">
+  <a class="back" href="index.html" aria-label="Back to all games"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" stroke="#1c3a8a" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Games</a>
+  <button class="vbtn" id="voice" aria-label="Change the voice"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#e64980"/><path d="M15 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12" stroke="#e64980" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="vname">Voice</span></button>
+  <h1>Pop Party</h1>
+  <div id="modes">
+    <button class="mode" id="mc" data-m="colours"><svg viewBox="0 0 200 90"><circle cx="35" cy="45" r="28" fill="#f03e3e" stroke="#fff" stroke-width="5"/><circle cx="100" cy="45" r="28" fill="#fcc419" stroke="#fff" stroke-width="5"/><circle cx="165" cy="45" r="28" fill="#1c7ed6" stroke="#fff" stroke-width="5"/></svg>Colours</button>
+    <button class="mode" id="mn" data-m="numbers"><svg viewBox="0 0 200 90"><text x="100" y="70" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="72" fill="#fff">1 2 3</text></svg>Numbers</button>
+    <button class="mode" id="ms" data-m="shapes"><svg viewBox="0 0 200 90" fill="#fff"><rect x="10" y="20" width="50" height="50" rx="4"/><path d="M100 14l30 56H70z"/><path d="m165 12 9 20 22 2-16 15 5 22-20-11-20 11 5-22-16-15 22-2z"/></svg>Shapes</button>
+  </div>
+</div>
+
+<style>
+#field{position:fixed;inset:0;overflow:hidden}
+#top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));z-index:5;pointer-events:none}
+#top>*{pointer-events:auto}
+.ib{position:absolute;width:60px;height:60px;border-radius:18px;border:0;background:#fff;display:grid;place-items:center;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.ib svg{width:32px;height:32px}
+#home{left:max(12px,env(safe-area-inset-left))}#mute{right:max(12px,env(safe-area-inset-right))}
+#prompt{display:flex;align-items:center;gap:14px;background:#fff;border-radius:26px;padding:8px 26px 8px 12px;min-height:84px;box-shadow:0 6px 0 rgba(0,0,0,.18);border:0;font-size:clamp(28px,6vh,46px);font-weight:700;color:var(--ink)}
+#prompt svg{width:64px;height:64px;flex:none}
+#dots{display:flex;gap:8px}
+#dots i{width:26px;height:26px;border-radius:50%;border:4px solid #1c7ed6;display:block}
+#dots i.on{background:#1c7ed6;animation:pop .35s}
+#rounds{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:5;pointer-events:none}
+#rounds i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.7);border:3px solid #fff;display:block}
+#rounds i.on{background:#ffd43b;border-color:#f59f00}
+.pop{animation:pop .35s}@keyframes pop{50%{transform:scale(1.35)}}
+.b{position:absolute;left:0;top:0;border:0;padding:0;background:none;will-change:transform}
+.b svg{display:block;width:100%;height:auto;overflow:visible}
+.b.no svg{animation:wig .45s}@keyframes wig{20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+.b.glow svg{animation:glow 1s ease-in-out infinite;filter:drop-shadow(0 0 14px #fff) drop-shadow(0 0 22px #ffe066)}
+@keyframes glow{50%{transform:scale(1.1)}}
+.burst{position:absolute;width:14px;height:14px;border-radius:50%;pointer-events:none;animation:fly .7s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.conf{position:fixed;top:-20px;width:14px;height:9px;pointer-events:none;z-index:20;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+#cheer{position:fixed;left:0;right:0;top:40%;text-align:center;font-size:clamp(44px,11vh,90px);font-weight:700;color:#fff;text-shadow:0 5px 0 #e64980,0 10px 20px rgba(0,0,0,.2);z-index:6;pointer-events:none;animation:boing .6s}
+#done{background:rgba(255,255,255,.35);z-index:10}
+#done p{margin:0;font-size:clamp(26px,5.5vh,44px);font-weight:700;color:var(--ink)}
+.row{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.big{border:0;border-radius:24px;padding:18px 48px;min-width:200px;font:700 clamp(28px,6vh,44px)/1 Fredoka,sans-serif;color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.22)}
+.big:active{transform:translateY(4px)}
+.blue{background:#228be6}.pink{background:#e64980}
+</style>
+<div id="field" class="hide"></div>
+<div id="top" class="hide">
+  <button class="ib" id="home" aria-label="Back to modes"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="#e64980"/></svg></button>
+  <button id="prompt" aria-label="Hear it again"></button>
+  <button class="ib" id="mute" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#e64980"/><path id="waves" d="M15 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12" stroke="#e64980" stroke-width="2" fill="none" stroke-linecap="round"/><path id="cross" class="hide" d="m15 9 6 6m0-6-6 6" stroke="#1c3a8a" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+</div>
+<div id="rounds" class="hide"></div>
+<div id="done" class="screen hide">
+  <h2>Well done!</h2>
+  <p id="dtext"></p>
+  <div class="row"><button class="big pink" id="again">Again</button><button class="big blue" id="more">Pick a game</button></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COLOURS=[{n:'red',c:'#f03e3e'},{n:'blue',c:'#1c7ed6'},{n:'yellow',c:'#fcc419'},{n:'green',c:'#37b24d'},{n:'orange',c:'#fd7e14'},{n:'purple',c:'#7048e8'},{n:'pink',c:'#e64980'}];
+const SHAPES={
+ circle:'<circle cx="50" cy="48" r="20"/>',
+ square:'<rect x="31" y="29" width="38" height="38" rx="3"/>',
+ triangle:'<path d="M50 26l24 42H26z"/>',
+ star:'<path d="m50 24 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"/>',
+ heart:'<path d="M50 70C30 56 26 46 26 40a12 12 0 0 1 24-3 12 12 0 0 1 24 3c0 6-4 16-24 30z"/>'
+};
+const SHAPE_NAMES=Object.keys(SHAPES);
+const balloonSVG=(col,shape)=>`<svg viewBox="0 0 100 150"><path d="M50 108q-6 14 4 24t-2 18" stroke="#868e96" stroke-width="2" fill="none"/><ellipse cx="50" cy="50" rx="42" ry="50" fill="${col}"/><path d="M44 99h12l-6 9z" fill="${col}"/><ellipse cx="34" cy="28" rx="9" ry="15" fill="#fff" opacity=".45" transform="rotate(-20 34 28)"/>${shape?`<g fill="#fff">${SHAPES[shape]}</g>`:''}</svg>`;
+const shapeIcon=s=>`<svg viewBox="20 20 60 56"><g fill="#1c3a8a">${SHAPES[s]}</g></svg>`;
+
+/* ---------- sound and voice ---------- */
+let ac=null,master,noiseBuf,muted=false;
+function unlock(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.8;master.connect(ac.destination);noiseBuf=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){ac=null}}
+function tone(f,d,type,v,when,f2){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+(when||0);o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(v||.2,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+d+.03)}
+function noise(d,v,fq){if(!ac)return;const t0=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=fq;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);s.connect(f);f.connect(g);g.connect(master);s.start(t0);s.stop(t0+d+.02)}
+const popSnd=()=>{noise(.12,.35,1500);tone(700,.12,'triangle',.2,0,250)};
+const chime=n=>{const f=523*Math.pow(2,(n||0)*2/12);tone(f,.25,'triangle',.22,.05);tone(f*1.5,.35,'triangle',.15,.12)};
+const boop=()=>tone(220,.2,'sine',.15,0,180);
+const fanfare=()=>[[523,0,1],[659,1,1],[784,2,1],[1047,3,3],[784,6,1],[1047,7,5]].forEach(([f,b,d])=>{tone(f,d*.15,'square',.08,b*.15);tone(f/2,d*.15,'triangle',.12,b*.15)});
+/* voice: pick the most natural-sounding female English voice this device has */
+let voices=[],vi=-1;
+const FEM=/female|woman|samantha|karen|moira|tessa|fiona|victoria|zira|susan|serena|hazel|libby|sonia|aria|jenny|emma|amy|natasha|ava|allison|kate|catherine|joanna|salli|kendra|kimberly|ivy|leah|clara|olivia|nicky|-x-gba|-x-gbc|-x-gbg|-x-sfg|-x-tpf|-x-iob|-x-iog|-x-afa|-x-aua/i;
+const MALE=/\bmale\b|daniel|alex|fred|david|mark|george|ryan|guy|thomas|oliver|arthur|rishi|-x-gbb|-x-gbd|-x-rjs|-x-iol|-x-iom|-x-tpd/i;
+function score(v){let s=0;if(FEM.test(v.name))s+=6;if(MALE.test(v.name))s-=8;if(/natural|neural|online|enhanced|premium|wavenet/i.test(v.name))s+=4;if(/google/i.test(v.name))s+=2;if(/en[-_](gb|za|au|ie|nz)/i.test(v.lang))s+=1;if(v.localService===false)s+=1;return s}
+function loadVoices(){try{const all=window.speechSynthesis?.getVoices()||[];voices=all.filter(v=>/^en/i.test(v.lang)).sort((a,b)=>score(b)-score(a))}catch(e){voices=[]}
+ let saved=null;try{saved=localStorage.getItem('pop-voice')}catch(e){}
+ const i=voices.findIndex(v=>v.name===saved);vi=i>=0?i:voices.length?0:-1;showVoice()}
+function showVoice(){const el=$('vname');if(el)el.textContent=voices.length?`Voice ${vi+1} of ${voices.length}`:'Voice'}
+try{loadVoices();window.speechSynthesis?.addEventListener?.('voiceschanged',loadVoices)}catch(e){}
+function say(t,keep){if(muted)return;try{const s=window.speechSynthesis;if(!s)return;if(!keep)s.cancel();const u=new SpeechSynthesisUtterance(t);const v=voices[vi];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=.92;u.pitch=1.05;s.speak(u)}catch(e){}}
+
+/* ---------- game ---------- */
+const ROUNDS=6,WORDS=['one','two','three','four','five'];
+let mode='colours',round=0,target=null,need=3,count=0,pool=[],balloons=[],active=false,lastGood=0,t0=0,running=false;
+const field=$('field');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let plan=[];
+function startMode(m){mode=m;unlock();round=0;
+ plan=m==='colours'?shuffle(COLOURS).slice(0,ROUNDS):m==='shapes'?shuffle(SHAPE_NAMES.concat(shuffle(SHAPE_NAMES))).slice(0,ROUNDS):[1,2,3,2,4,5];
+ $('start').classList.add('hide');$('done').classList.add('hide');['field','top','rounds'].forEach(i=>$(i).classList.remove('hide'));
+ $('rounds').innerHTML='<i></i>'.repeat(ROUNDS);if(!running){running=true;requestAnimationFrame(loop)}nextRound()}
+function nextRound(){clearField();count=0;active=true;lastGood=performance.now();target=plan[round];const p=$('prompt');
+ if(mode==='colours'){need=3;const others=shuffle(COLOURS.filter(c=>c!==target)).slice(0,round<2?1:round<4?2:3);pool=others;
+  p.innerHTML=`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="${target.c}" stroke="#1c3a8a" stroke-width="3"/></svg>Pop ${target.n}!`;say(`Pop the ${target.n} balloons!`)}
+ else if(mode==='shapes'){need=2;pool=shuffle(SHAPE_NAMES.filter(s=>s!==target)).slice(0,round<2?1:round<4?2:3);
+  p.innerHTML=`${shapeIcon(target)}Find the ${target}!`;say(`Find the ${target}!`)}
+ else{need=target;pool=[];p.innerHTML=`Pop ${target} <span id="dots">${'<i></i>'.repeat(target)}</span>`;say(`Pop ${WORDS[target-1]} balloon${target>1?'s':''}!`)}
+ for(let i=0;i<4;i++)spawn(i*.22)}
+function isTarget(b){return mode==='numbers'||(mode==='colours'?b.col===target:b.shape===target)}
+function size(){return Math.min(innerHeight*.26,innerWidth*.2,190)}
+function spawn(delay){const onScreen=balloons.filter(isTarget).length,needT=mode!=='numbers'&&(onScreen<2||Math.random()<.5);
+ let col,shape=null;
+ if(mode==='colours'){col=needT?target:pool[Math.floor(Math.random()*pool.length)]}
+ else if(mode==='shapes'){shape=needT?target:pool[Math.floor(Math.random()*pool.length)];col=COLOURS[Math.floor(Math.random()*COLOURS.length)]}
+ else col=COLOURS[Math.floor(Math.random()*COLOURS.length)];
+ const w=size(),el=document.createElement('button');el.className='b';el.style.width=w+'px';el.innerHTML=balloonSVG(col.c,shape);
+ el.setAttribute('aria-label',shape?`${col.n} balloon with a ${shape}`:`${col.n} balloon`);
+ const used=balloons.map(b=>b.x);let x,tries=0;do{x=w*.1+Math.random()*(innerWidth-w*1.2);tries++}while(tries<12&&used.some(u=>Math.abs(u-x)<w*.9));
+ const b={el,col,shape,x,y:innerHeight+w*.2+delay*innerHeight,w,vy:innerHeight*(.07+Math.random()*.04),ph:Math.random()*6};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();tap(b)});
+ field.appendChild(el);balloons.push(b)}
+function remove(b){b.el.remove();balloons=balloons.filter(x=>x!==b)}
+function clearField(){balloons.forEach(b=>b.el.remove());balloons=[];field.querySelectorAll('.burst').forEach(e=>e.remove())}
+function burst(b){const cx=b.x+b.w/2,cy=b.y+b.w*.33;for(let i=0;i<14;i++){const d=document.createElement('div'),a=i/14*6.283,r=b.w*(.5+Math.random()*.4);d.className='burst';d.style.background=i%3?b.col.c:'#ffe066';d.style.left=cx+'px';d.style.top=cy+'px';d.style.setProperty('--dx',Math.cos(a)*r+'px');d.style.setProperty('--dy',Math.sin(a)*r+'px');field.appendChild(d);setTimeout(()=>d.remove(),750)}}
+function tap(b){unlock();if(!active)return;
+ if(isTarget(b)){count++;lastGood=performance.now();popSnd();burst(b);remove(b);
+  if(mode==='numbers'){say(WORDS[count-1]);const ds=$('dots')?.children;if(ds&&ds[count-1])ds[count-1].className='on';chime(count)}
+  else{chime(count);if(count<need)say(mode==='colours'?target.n:`${target}`)}
+  balloons.forEach(x=>x.el.classList.remove('glow'));
+  if(count>=need)roundDone();else if(!balloons.some(isTarget))spawn(0)}
+ else{boop();b.el.classList.remove('no');void b.el.offsetWidth;b.el.classList.add('no');say(mode==='colours'?`That's ${b.col.n}.`:`That's a ${b.shape}.`)}}
+const CHEERS=['Great job!','Yay!','Well done!','Super!','Brilliant!','You did it!'];
+function roundDone(){active=false;$('rounds').children[round].className='on';const c=CHEERS[Math.floor(Math.random()*CHEERS.length)];
+ setTimeout(()=>say(mode==='numbers'?`${WORDS[need-1]}! ${c}`:c),mode==='numbers'?650:150);
+ const ch=document.createElement('div');ch.id='cheer';ch.textContent=c;document.body.appendChild(ch);
+ balloons.forEach(b=>b.vy*=6);confetti(40);
+ setTimeout(()=>{ch.remove();round++;if(round<ROUNDS)nextRound();else finish()},2200)}
+function finish(){clearField();['field','top','rounds'].forEach(i=>$(i).classList.add('hide'));fanfare();confetti(140);
+ $('dtext').textContent=mode==='colours'?'You know your colours!':mode==='shapes'?'You found all the shapes!':'You counted all the balloons!';$('done').classList.remove('hide');setTimeout(()=>say('Well done! You did it!'),300)}
+function confetti(n){const cols=['#f03e3e','#fcc419','#37b24d','#1c7ed6','#7048e8','#e64980','#fd7e14'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%7];d.style.animationDuration=(2+Math.random()*2)+'s';d.style.animationDelay=Math.random()*.6+'s';d.style.setProperty('--dx',(Math.random()-.5)*200+'px');d.style.setProperty('--r',Math.random()*720+'deg');document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}}
+function loop(now){const dt=Math.min(.05,(now-(t0||now))/1000);t0=now;
+ for(const b of balloons.slice()){b.y-=b.vy*dt;b.ph+=dt;const x=b.x+Math.sin(b.ph*1.3)*b.w*.08;b.el.style.transform=`translate(${x}px,${b.y}px) rotate(${Math.sin(b.ph)*4}deg)`;
+  if(b.y<-b.w*1.6){remove(b);if(active)spawn(0)}}
+ if(active){while(balloons.length<(innerWidth>innerHeight?5:4))spawn(0);
+  if(mode!=='numbers'&&performance.now()-lastGood>6000)balloons.forEach(b=>{if(isTarget(b))b.el.classList.add('glow')})}
+ requestAnimationFrame(loop)}
+function toStart(){active=false;clearField();try{speechSynthesis.cancel()}catch(e){}['field','top','rounds','done'].forEach(i=>$(i).classList.add('hide'));$('start').classList.remove('hide')}
+
+$('voice').addEventListener('click',()=>{unlock();if(!voices.length)loadVoices();if(voices.length){vi=(vi+1)%voices.length;try{localStorage.setItem('pop-voice',voices[vi].name)}catch(e){}showVoice()}say("Hi Caleb! Let's pop some balloons!")});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)startMode(b.dataset.m)});
+$('prompt').addEventListener('click',()=>{unlock();if(!active)return;say(mode==='colours'?`Pop the ${target.n} balloons!`:mode==='shapes'?`Find the ${target}!`:`Pop ${WORDS[target-1]} balloon${target>1?'s':''}!`)});
+$('home').addEventListener('click',toStart);$('more').addEventListener('click',toStart);$('again').addEventListener('click',()=>startMode(mode));
+$('mute').addEventListener('click',()=>{muted=!muted;if(master)master.gain.value=muted?0:.8;if(muted)try{speechSynthesis.cancel()}catch(e){}$('waves').classList.toggle('hide',muted);$('cross').classList.toggle('hide',!muted)});
+addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+window.claude?.hot?.snapshot?.(()=>({}));
+}
+</script>
+</body>
+</html>
