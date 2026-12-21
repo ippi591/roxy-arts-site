@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Caleb's Games</title>
-<meta name="claude:search" content="A colourful home screen that holds four simple touch games: Go Go Racer, a self-steering car racing game, Crater Hopper, a moon rover side-scroller, Pop Party, a balloon-popping game for learning colours, counting and shapes, and Pip's Big Run, a fox platformer. A child taps one of four big picture cards to start a game. A game launcher or game menu for a young player.">
+<meta name="claude:search" content="A colourful home screen that holds eight simple touch games: Go Go Racer, a self-steering car racing game, Crater Hopper, a moon rover side-scroller, Pop Party, a balloon-popping game for learning colours, counting and shapes, Pip's Big Run, a fox platformer, Moto Zoom, a motorbike race, Sports Day with tennis, soccer, cricket and rugby, Jelly Jumble, a tile-matching puzzle, and Zip City, a rope-swinging city run. A child taps one of eight big picture cards to start a game. A game launcher or game menu for a young player.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -26,10 +26,19 @@ h1{margin:0;font-weight:700;line-height:1.05;font-size:clamp(46px,12vh,104px);te
 @keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
 </style>
 <div class="sky" aria-hidden="true"><span style="width:150px;height:44px;top:9%;animation-duration:48s;animation-delay:-10s"></span><span style="width:110px;height:34px;top:22%;animation-duration:60s;animation-delay:-35s"></span><span style="width:180px;height:50px;top:4%;animation-duration:70s;animation-delay:-55s"></span></div>
+<style>
+#music{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:60px;height:60px;border:0;border-radius:18px;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer;z-index:5}
+#music svg{width:34px;height:34px}
+#music.playing svg .note{animation:bob .5s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-2px)}}
+</style>
+<audio id="bgm" src="menu-music.mp3" loop preload="auto"></audio>
+<button id="music" aria-label="Music on or off"><svg viewBox="0 0 24 24"><g class="note"><path d="M9 18V6l11-2v12" fill="none" stroke="#f76707" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#f76707"/><circle cx="17.5" cy="16" r="3" fill="#f76707"/></g><path id="mx" class="hidex" d="M3 3l18 18" stroke="#1c3a8a" stroke-width="2.6" stroke-linecap="round" style="display:none"/></svg></button>
 <h1>Caleb's Games</h1>
 
 <style>
-#games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,26px);width:min(100%,1300px)}
+#games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.8vw,22px);width:min(100%,1280px)}
+.card svg{max-height:20vh}
+.card b{font-size:clamp(22px,4.6vh,40px)!important}
 @media (max-width:900px) and (min-aspect-ratio:1/1){#games{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,640px)}.card svg{max-height:22vh}h1{font-size:clamp(36px,9vh,80px)}body{gap:2.5vh}}
 @media (max-aspect-ratio:1/1){body{overflow-y:auto;justify-content:flex-start}#games{grid-template-columns:minmax(0,1fr);width:min(100%,440px)}}
 .card{display:flex;flex-direction:column;border:7px solid #fff;border-radius:32px;overflow:hidden;text-decoration:none;color:#fff;box-shadow:0 10px 0 rgba(0,0,0,.22);transition:transform .12s;background:#fff}
@@ -37,7 +46,7 @@ h1{margin:0;font-weight:700;line-height:1.05;font-size:clamp(46px,12vh,104px);te
 .card:focus-visible{outline:5px solid #ffd43b;outline-offset:4px}
 .card svg{display:block;width:100%;height:auto;max-height:42vh}
 .card b{flex:1;display:flex;align-items:center;justify-content:center;padding:clamp(10px,2vh,18px) 12px;font-size:clamp(26px,6vh,48px);line-height:1;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.25)}
-.racer b{background:#e8212b}.hopper b{background:#7048e8}.pop b{background:#e64980}.pip b{background:#f76707}
+.racer b{background:#e8212b}.hopper b{background:#7048e8}.pop b{background:#e64980}.pip b{background:#f76707}.moto b{background:#9c36b5}.jelly b{background:#c22ed0}.zipc b{background:#087f5b}.sports b{background:#2f9e44}
 .card svg .float{animation:float 2.4s ease-in-out infinite alternate}.card svg .float2{animation:float 2s ease-in-out -1s infinite alternate}
 @keyframes float{to{transform:translateY(-12px)}}
 .card svg .wob{animation:wob .6s ease-in-out infinite alternate}
@@ -109,6 +118,90 @@ h1{margin:0;font-weight:700;line-height:1.05;font-size:clamp(46px,12vh,104px);te
     </svg>
     <b>Pip's Big Run</b>
   </a>
+  <a class="card moto" href="moto.html" aria-label="Play Moto Zoom">
+    <svg viewBox="0 0 400 240">
+      <defs><linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06071f"/><stop offset="1" stop-color="#3b1366"/></linearGradient></defs>
+      <rect width="400" height="240" fill="url(#ms)"/>
+      <g fill="#1a1240"><rect x="10" y="70" width="40" height="60"/><rect x="60" y="50" width="34" height="80"/><rect x="300" y="60" width="44" height="70"/><rect x="350" y="40" width="40" height="90"/></g>
+      <g fill="#ffe066"><rect x="18" y="80" width="5" height="6"/><rect x="34" y="96" width="5" height="6"/><rect x="70" y="62" width="5" height="6"/><rect x="80" y="84" width="5" height="6"/><rect x="310" y="74" width="5" height="6"/><rect x="360" y="56" width="5" height="6"/><rect x="372" y="90" width="5" height="6"/></g>
+      <rect y="130" width="400" height="110" fill="#121a30"/>
+      <path d="M180 130h40l150 110H30z" fill="#2b2e44"/><path d="M180 130 30 240H10l162-110zm40 0 150 110h20L228 130z" fill="#ff2fd1"/>
+      <path d="M198 140h4l3 18h-10zm-3 34h10l4 26h-18z" fill="#fff"/>
+      <g class="wob"><ellipse cx="200" cy="230" rx="40" ry="6" fill="rgba(0,0,0,.4)"/><rect x="190" y="186" width="20" height="44" rx="8" fill="#222"/>
+      <path d="M176 140q24-8 48 0l6 46q-30 8-60 0z" fill="#e8212b"/><rect x="196" y="140" width="8" height="46" fill="#fff"/>
+      <path d="M180 150l-24 18M220 150l24 18" stroke="#e8212b" stroke-width="10" stroke-linecap="round"/><path d="M150 168h100" stroke="#495057" stroke-width="4"/>
+      <circle cx="200" cy="126" r="20" fill="#ff6b6b"/><rect x="197" y="106" width="6" height="40" fill="#fff"/><rect x="190" y="190" width="20" height="7" rx="3" fill="#ff2a2a"/></g>
+      <g class="float2"><circle cx="110" cy="150" r="8" fill="#1c7ed6"/><rect x="104" y="156" width="12" height="16" rx="4" fill="#1c7ed6"/></g>
+      <g class="float"><circle cx="292" cy="146" r="8" fill="#fcc419"/><rect x="286" y="152" width="12" height="16" rx="4" fill="#fcc419"/></g>
+    </svg>
+    <b>Moto Zoom</b>
+  </a>
+  <a class="card sports" href="sports.html" aria-label="Play Sports Day">
+    <svg viewBox="0 0 400 240">
+      <rect width="400" height="240" fill="#4dabf7"/><rect y="150" width="400" height="90" fill="#37b24d"/><path d="M0 150h400" stroke="#fff" stroke-width="3"/>
+      <g class="float"><circle cx="80" cy="104" r="34" fill="#fff" stroke="#222" stroke-width="3"/><path d="m80 84 16 12-6 18H70l-6-18z" fill="#222"/></g>
+      <g class="float2"><circle cx="190" cy="86" r="24" fill="#d8f15a" stroke="#a9c034" stroke-width="3"/><path d="M170 78q20 10 40 0M170 96q20-10 40 0" stroke="#fff" stroke-width="3" fill="none"/></g>
+      <g class="float"><circle cx="280" cy="112" r="20" fill="#e03131"/><path d="M266 104q14 8 28 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-dasharray="4 3"/></g>
+      <g class="float2"><ellipse cx="350" cy="90" rx="34" ry="21" fill="#c2410c" transform="rotate(-25 350 90)"/><path d="M332 96l36-14" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/></g>
+      <g fill="#ffd43b" stroke="#f08c00" stroke-width="3"><path d="M176 170h48v18a24 24 0 0 1-48 0z"/></g><rect x="194" y="210" width="12" height="12" fill="#f08c00"/><rect x="182" y="222" width="36" height="10" rx="3" fill="#7a4b00"/>
+    </svg>
+    <b>Sports Day</b>
+  </a>
+  <a class="card jelly" href="jelly.html" aria-label="Play Jelly Jumble">
+    <svg viewBox="0 0 400 240">
+      <defs><linearGradient id="jg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b2ff7"/><stop offset=".5" stop-color="#c22ed0"/><stop offset="1" stop-color="#ff6a88"/></linearGradient></defs>
+      <rect width="400" height="240" fill="url(#jg)"/>
+      <g stroke-width="4">
+      <rect x="58" y="34" width="70" height="70" rx="18" fill="#ff3b5c" stroke="#c9184a"/><path d="M93 88c-22-14-24-26-14-32 7-4 12 1 14 6 2-5 7-10 14-6 10 6 8 18-14 32z" fill="#fff"/>
+      <rect x="138" y="34" width="70" height="70" rx="18" fill="#ffd60a" stroke="#e09f00"/><circle cx="173" cy="69" r="17" fill="#fff"/>
+      <rect x="218" y="34" width="70" height="70" rx="18" fill="#2f9bff" stroke="#1864ab"/><path d="M253 47l14 22-14 22-14-22z" fill="#fff"/>
+      <rect x="298" y="34" width="70" height="70" rx="18" fill="#2ec95c" stroke="#1b8a3e"/><path d="M333 51l17 30h-34z" fill="#fff"/>
+      <rect x="58" y="114" width="70" height="70" rx="18" fill="#a64bff" stroke="#6a1fc2"/><rect x="79" y="135" width="28" height="28" fill="#fff"/>
+      <rect x="218" y="114" width="70" height="70" rx="18" fill="#ff9f1c" stroke="#d9480f"/><path d="m253 128 6 13 14 1-10 9 3 14-13-7-13 7 3-14-10-9 14-1z" fill="#fff"/>
+      <rect x="298" y="114" width="70" height="70" rx="18" fill="#ff3b5c" stroke="#c9184a"/><path d="M333 168c-22-14-24-26-14-32 7-4 12 1 14 6 2-5 7-10 14-6 10 6 8 18-14 32z" fill="#fff"/>
+      </g>
+      <g class="hop"><rect x="130" y="106" width="86" height="86" rx="22" fill="#ffd60a" stroke="#e09f00" stroke-width="5"/><circle cx="173" cy="149" r="21" fill="#fff"/></g>
+      <g fill="#fff"><circle cx="40" cy="200" r="5"/><circle cx="380" cy="24" r="6"/><path d="m200 14 4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><path d="m372 206 3 7 7 1-5 4 1 7-6-3-6 3 1-7-5-4 7-1z"/></g>
+    </svg>
+    <b>Jelly Jumble</b>
+  </a>
+  <a class="card zipc" href="zip.html" aria-label="Play Zip City">
+    <svg viewBox="0 0 400 240">
+      <defs><linearGradient id="zs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#ffd8a8"/></linearGradient></defs>
+      <rect width="400" height="240" fill="url(#zs)"/>
+      <g fill="#b3606a"><rect x="0" y="110" width="40" height="80"/><rect x="330" y="96" width="44" height="94"/></g>
+      <rect x="40" y="70" width="120" height="130" fill="#5f3dc4"/><rect x="36" y="64" width="128" height="8" fill="#3b2280"/>
+      <rect x="230" y="40" width="110" height="160" fill="#c2255c"/><rect x="226" y="34" width="118" height="8" fill="#7a1538"/>
+      <g fill="#ffe8cc"><rect x="54" y="86" width="16" height="14"/><rect x="82" y="86" width="16" height="14"/><rect x="110" y="86" width="16" height="14"/><rect x="54" y="114" width="16" height="14"/><rect x="110" y="114" width="16" height="14"/><rect x="244" y="56" width="16" height="14"/><rect x="272" y="56" width="16" height="14"/><rect x="300" y="56" width="16" height="14"/><rect x="244" y="84" width="16" height="14"/><rect x="300" y="84" width="16" height="14"/><rect x="272" y="112" width="16" height="14"/></g>
+      <rect y="200" width="400" height="10" fill="#ced4da"/><rect y="210" width="400" height="30" fill="#495057"/><rect x="150" y="200" width="70" height="40" fill="#1a1a1a"/>
+      <path d="M150 112 L268 38" stroke="#fff" stroke-width="3"/><circle cx="268" cy="38" r="5" fill="#fff"/>
+      <g class="float2" transform="translate(150 112) rotate(-14)">
+        <rect x="-10" y="-4" width="20" height="30" rx="8" fill="#12b886"/><path d="M-10 4 10 10v6L-10 10z" fill="#ff922b"/>
+        <path d="M-4 24 -12 40M4 24 14 36" stroke="#0ca678" stroke-width="7" stroke-linecap="round"/><circle cx="-12" cy="41" r="4" fill="#ff922b"/><circle cx="14" cy="37" r="4" fill="#ff922b"/>
+        <path d="M4 0 0 -16" stroke="#12b886" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="-17" r="4" fill="#ff922b"/>
+        <circle cx="2" cy="-14" r="0" /><circle cx="-1" cy="-14" r="0"/>
+        <circle cx="1" cy="-16" r="0"/>
+        <circle cx="-2" cy="-13" r="0"/>
+        <circle cx="3" cy="-12" r="0"/>
+        <circle cx="0" cy="-12" r="0"/>
+        <circle cx="-14" cy="-10" r="10" fill="#f1c27d"/><path d="M-25 -12a11 11 0 0 1 22 -2z" fill="#5c3317"/><rect x="-22" y="-14" width="17" height="4" fill="#343a40"/><rect x="-14" y="-16" width="9" height="7" rx="3" fill="#ffd43b"/>
+      </g>
+      <g transform="translate(270 172)"><rect x="-13" y="-26" width="26" height="26" rx="8" fill="#ced4da" stroke="#495057" stroke-width="2"/><circle cx="0" cy="-14" r="7" fill="#1c1c2e"/><circle cx="0" cy="-14" r="3.5" fill="#3bc9db"/><path d="M0 -26v-8" stroke="#495057" stroke-width="2"/><circle cx="0" cy="-35" r="3" fill="#ff6b6b"/><rect x="-14" y="0" width="28" height="7" rx="3" fill="#343a40"/></g>
+    </svg>
+    <b>Zip City</b>
+  </a>
 </div>
+<script>
+{
+const a=document.getElementById('bgm'),b=document.getElementById('music'),x=document.getElementById('mx');a.volume=.45;
+let off=false;try{off=localStorage.getItem('menu-music')==='off'}catch(e){}
+const show=()=>{x.style.display=off?'':'none';b.classList.toggle('playing',!off&&!a.paused)};
+const play=()=>{if(off)return;a.play().then(show).catch(()=>{})};
+a.addEventListener('play',show);a.addEventListener('pause',show);
+b.addEventListener('click',e=>{e.stopPropagation();off=!off;try{localStorage.setItem('menu-music',off?'off':'on')}catch(err){}if(off)a.pause();else play();show()});
+addEventListener('pointerdown',function first(e){if(e.target.closest('#music'))return;play();removeEventListener('pointerdown',first)},{capture:true});
+play();show();
+}
+</script>
 </body>
 </html>
